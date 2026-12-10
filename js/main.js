@@ -302,7 +302,7 @@
   }).join('');
 
   if (V.parkingImage) {
-    $('parkingWrap').innerHTML = '<p class="parking-title">주차 안내</p>' +
+    $('parkingWrap').innerHTML =
       '<a href="' + esc(V.parkingImage) + '" target="_blank" rel="noopener" aria-label="주차 안내 이미지 크게 보기">' +
       '<img src="' + esc(V.parkingImage) + '" alt="주차 안내: 양재역 공영 주차장에 주차 후 옆 건물 스포타임 지하 1층 엘블레스로 이동" loading="lazy"></a>' +
       '<p class="parking-hint">이미지를 누르면 크게 볼 수 있습니다.</p>';

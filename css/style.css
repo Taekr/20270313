@@ -284,11 +284,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .map img { width: 100%; height: auto; }
 .parking { margin-top: 36px; }
 .parking:empty { display: none; }
-.parking-title {
-  margin: 0 0 14px;
-  font-size: 15px;
-  letter-spacing: .06em;
-}
 .parking a { display: block; }
 .parking img {
   width: 100%;
