@@ -128,6 +128,7 @@
   var lb = $('lightbox'), lbImg = $('lbImg'), cur = 0;
   function show(i) {
     cur = (i + C.gallery.length) % C.gallery.length;
+    resetZoom();
     lbImg.src = C.gallery[cur];
     $('lbCount').textContent = (cur + 1) + ' / ' + C.gallery.length;
     // 옆 사진을 미리 받아 두어 넘길 때 바로 보이게 합니다.
@@ -136,7 +137,7 @@
     });
   }
   function openLb(i) { show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; $('lbClose').focus(); }
-  function closeLb() { lb.hidden = true; document.body.style.overflow = ''; }
+  function closeLb() { resetZoom(); lb.hidden = true; document.body.style.overflow = ''; }
   grid.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (b) openLb(+b.dataset.i);
@@ -151,14 +152,108 @@
     if (e.key === 'ArrowLeft') show(cur - 1);
     if (e.key === 'ArrowRight') show(cur + 1);
   });
-  var x0 = null;
-  lb.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  /* 확대 보기 터치: 두 손가락 = 확대/축소, 두 번 탭 = 확대/원래대로,
+     확대된 상태에서 한 손가락 = 사진 이동, 원래 크기에서 좌우로 밀기 = 이전/다음 사진 */
+  var MAX_ZOOM = 4, TAP_ZOOM = 2.5;
+  var zs = 1, zx = 0, zy = 0;   // 현재 배율, 이동량(px)
+  var g = null;                 // 진행 중인 손가락 동작
+  var lastTap = 0;
+
+  function applyZoom(animate) {
+    lbImg.classList.toggle('lb-anim', !!animate);
+    lbImg.style.transform = zs === 1 && !zx && !zy ? '' : 'translate(' + zx + 'px,' + zy + 'px) scale(' + zs + ')';
+  }
+  function resetZoom() { zs = 1; zx = 0; zy = 0; applyZoom(false); }
+  // 사진 가운데를 기준으로 한 화면 좌표
+  function rel(x, y) {
+    return { x: x - (lbImg.offsetLeft + lbImg.offsetWidth / 2), y: y - (lbImg.offsetTop + lbImg.offsetHeight / 2) };
+  }
+  // 확대된 사진이 화면 밖으로 너무 밀려나지 않게 막습니다.
+  function clampPan() {
+    var mx = Math.max(0, (lbImg.offsetWidth * zs - lb.clientWidth) / 2);
+    var my = Math.max(0, (lbImg.offsetHeight * zs - lb.clientHeight) / 2);
+    zx = Math.min(mx, Math.max(-mx, zx));
+    zy = Math.min(my, Math.max(-my, zy));
+  }
+  function mid(t) { return rel((t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2); }
+  function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+
+  lb.addEventListener('touchstart', function (e) {
+    var t = e.touches;
+    if (t.length === 2) {
+      var m = mid(t);
+      // 두 손가락 사이에 있던 사진의 지점이 손가락을 계속 따라가도록 기준점을 잡습니다.
+      g = { type: 'pinch', d0: dist(t), s0: zs, qx: (m.x - zx) / zs, qy: (m.y - zy) / zs };
+    } else if (t.length === 1) {
+      g = { type: 'one', x0: t[0].clientX, y0: t[0].clientY, zx0: zx, zy0: zy, moved: false };
+    }
+  }, { passive: true });
+
+  lb.addEventListener('touchmove', function (e) {
+    if (!g) return;
+    var t = e.touches;
+    if (g.type === 'pinch' && t.length >= 2) {
+      e.preventDefault();
+      zs = Math.min(MAX_ZOOM, Math.max(1, g.s0 * dist(t) / g.d0));
+      var m = mid(t);
+      zx = m.x - zs * g.qx;
+      zy = m.y - zs * g.qy;
+      clampPan();
+      applyZoom(false);
+    } else if (g.type === 'one' && t.length === 1) {
+      var dx = t[0].clientX - g.x0, dy = t[0].clientY - g.y0;
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) g.moved = true;
+      if (zs > 1) {
+        e.preventDefault();
+        zx = g.zx0 + dx;
+        zy = g.zy0 + dy;
+        clampPan();
+        applyZoom(false);
+      }
+    }
+  }, { passive: false });
+
   lb.addEventListener('touchend', function (e) {
-    if (x0 === null) return;
-    var dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
-    x0 = null;
+    if (!g) return;
+    if (g.type === 'pinch') {
+      // 손가락 하나를 먼저 떼면 남은 손가락으로 이어서 이동할 수 있게 합니다.
+      if (e.touches.length === 1) {
+        var r = e.touches[0];
+        g = { type: 'one', x0: r.clientX, y0: r.clientY, zx0: zx, zy0: zy, moved: true };
+      } else if (!e.touches.length) {
+        if (zs < 1.05) { zs = 1; zx = 0; zy = 0; applyZoom(true); }
+        g = null;
+        lastTap = 0;
+      }
+      return;
+    }
+    if (e.touches.length) return;
+    var p = e.changedTouches[0];
+    var dx = p.clientX - g.x0;
+    if (!g.moved) {
+      // 두 번 탭: 확대되어 있으면 원래대로, 아니면 탭한 곳을 확대
+      var now = Date.now();
+      if (now - lastTap < 300 && e.target === lbImg) {
+        if (zs > 1) { zs = 1; zx = 0; zy = 0; }
+        else {
+          var q = rel(p.clientX, p.clientY);
+          zs = TAP_ZOOM; zx = q.x - zs * q.x; zy = q.y - zs * q.y;
+          clampPan();
+        }
+        applyZoom(true);
+        lastTap = 0;
+        if (e.cancelable) e.preventDefault();
+      } else {
+        lastTap = now;
+      }
+    } else if (zs === 1 && Math.abs(dx) > 40) {
+      show(cur + (dx < 0 ? 1 : -1));
+    }
+    g = null;
   });
+  lb.addEventListener('touchcancel', function () { g = null; });
+  // iOS 사파리가 화면 전체를 확대하지 않도록 막습니다.
+  lb.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
   /* ---------- 오시는 길 ---------- */
   $('venueName').textContent = venueFull;

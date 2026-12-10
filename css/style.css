@@ -418,10 +418,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   background: rgba(20, 17, 14, .94);
-  touch-action: pan-y;
+  overflow: hidden;
+  /* 확대·이동·넘기기는 js/main.js 에서 직접 처리합니다 (두 손가락 확대, 두 번 탭 확대) */
+  touch-action: none;
 }
 .lightbox[hidden] { display: none; }
-.lightbox img { max-width: 100%; max-height: 82vh; object-fit: contain; user-select: none; }
+.lightbox img {
+  max-width: 100%;
+  max-height: 82vh;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.lightbox img.lb-anim { transition: transform .25s ease; }
+.lb-close, .lb-nav, .lb-count { z-index: 1; }
 .lb-close, .lb-nav {
   position: absolute;
   background: none;
