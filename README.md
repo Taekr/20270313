@@ -3,6 +3,9 @@
 `index.html`을 브라우저로 열면 바로 보입니다. 빌드 과정은 없습니다.
 (글꼴과 지도 미리보기는 인터넷이 연결되어 있어야 보입니다.)
 
+컴퓨터에서 미리 보려면 `python3 tools/serve.py` 를 실행하고 http://localhost:8766 을 여세요.
+브라우저가 예전 파일을 다시 쓰지 않게 해 두어서, 파일을 바꾼 뒤 새로고침만 하면 바로 반영됩니다.
+
 ## 폴더 구조
 
 ```
@@ -19,6 +22,7 @@ claude/web/
    └─ gallery/1.jpg ~ 9.jpg     갤러리 사진 (크게 볼 때)
       └─ thumb/      갤러리 칸에 보이는 작은 썸네일 (자동 생성)
 tools/make_thumbs.py 썸네일 만드는 도구 (배포 안 됨)
+tools/serve.py       로컬 미리보기 서버 (배포 안 됨, 아래 참고)
 .vercelignore        Vercel 에 올릴 파일 목록
 ```
 
