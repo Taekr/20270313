@@ -16,7 +16,7 @@ claude/web/
    ├─ map.jpg        오시는 길 지도 이미지
    ├─ parking.jpg    주차 안내 이미지
    ├─ og.jpg         카카오톡·문자 링크 미리보기 사진 (1200×630)
-   └─ gallery/01.jpg ~ 09.jpg   갤러리 사진 (크게 볼 때)
+   └─ gallery/1.jpg ~ 9.jpg     갤러리 사진 (크게 볼 때)
       └─ thumb/      갤러리 칸에 보이는 작은 썸네일 (자동 생성)
 tools/make_thumbs.py 썸네일 만드는 도구 (배포 안 됨)
 .vercelignore        Vercel 에 올릴 파일 목록
@@ -27,8 +27,8 @@ tools/make_thumbs.py 썸네일 만드는 도구 (배포 안 됨)
 **방법 1 — 같은 이름으로 덮어쓰기 (가장 쉬움)**
 
 - 메인 사진: `images/main.jpg` 를 새 사진으로 교체 (긴 변 1600~1800px 정도)
-  - 메인 사진은 가로로 살짝 넓은 아치 안에 잘려 보입니다. 가로 사진이면 `js/config.js` 의 `mainPhotoFocus` 로 보여줄 위치를 맞추세요 (예: `'47% 50%'` = 두 사람 사이가 가운데 오도록 맞춘 값).
-- 갤러리: `images/gallery/01.jpg` … `09.jpg` 를 교체한 뒤, 썸네일을 다시 만드세요.
+  - 메인 사진은 가로로 살짝 넓은 아치 안에 잘려 보입니다. 가로 사진이면 `js/config.js` 의 `mainPhotoFocus` 로 보여줄 위치를 맞추세요 (지금 값 `'78% 50%'` = 가로 기준 오른쪽으로 치우친 부분을 보여줌. `'50% 50%'` 면 정가운데).
+- 갤러리: `images/gallery/1.jpg` … `9.jpg` 를 교체한 뒤, 썸네일을 다시 만드세요.
   ```bash
   python3 tools/make_thumbs.py
   ```
@@ -41,7 +41,7 @@ tools/make_thumbs.py 썸네일 만드는 도구 (배포 안 됨)
 
 ```js
 gallery: [
-  'images/gallery/01.jpg',
+  'images/gallery/1.jpg',
   'images/gallery/새사진.jpg',   // 줄 추가 = 사진 추가
 ],
 ```
@@ -66,6 +66,8 @@ gallery: [
 - **오시는 방법(지하철·자가용·버스)**: `venue.transit` — 한 줄은 문자열, 작은 안내는 `{ note }`, 버스 노선처럼 앞에 분류를 붙이려면 `{ tag, text }`
 - **초대 문구 / 마무리 문구**: `index.html` 의 `#invitation`, `.closing` 부분
 
-## 현재 들어 있는 샘플 사진
+## 현재 들어 있는 사진
 
-`청첩장 메인 사진_261107_1.jpeg`(메인, 이 폴더에 있는 원본), `claude/보정2_흑백.jpg`(갤러리 01), `drive-download-…/` 의 1·11·3·12·8·13·4·5(보정) 사진(갤러리 02~09)을 웹용으로 줄인 사본입니다. 원본 파일은 수정하지 않았습니다.
+- 갤러리 `images/gallery/1.jpg` ~ `9.jpg`: 원본 사진을 웹용(긴 변 1600px)으로 줄인 사본입니다.
+- 메인 `images/main.jpg`(1800×1203)와 링크 미리보기 `images/og.jpg`(1200×630)는 갤러리 1번과 같은 사진으로 만든 것입니다.
+- 이 폴더의 `청첩장 메인 사진_261107_1.jpeg` 는 예전 메인 사진 원본으로, 지금 페이지에서는 쓰지 않습니다. 원본 파일들은 수정하지 않았습니다.
